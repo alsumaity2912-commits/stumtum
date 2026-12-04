@@ -14,6 +14,9 @@ Updated after every working step.
 - Setup check (`npm run check-live`), setup steps and free-tier limits (`README.md`).
 - GitHub workflow for a real `supabase start` stack (`.github/workflows/stack-tests.yml`).
 
+## In progress
+- Nothing. Everything left needs you (see "Blocked" and "Waiting for you").
+
 ## Not verified
 - Nothing has run against a real Supabase project or a real `supabase start` stack. The workflow file
   has never been run (its external-stack code path was run here against the stand-in).
