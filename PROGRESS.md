@@ -16,9 +16,12 @@ Updated after every working step. Newest state first.
 - Food tab: free-text entry, pick/search for unlisted items, Open Food Facts results, totals against the
   calorie goal, water with undo, body weight by date, 90-day chart with 7-day average. 5 browser tests
   pass (`node --test tests/food.test.js`).
+- Gym tab: sets by day, preset and own exercises, records flagged when beaten, +2.5 kg after 8 reps on
+  every set, cardio, shared body weight, Monday-Sunday summary. 5 browser tests pass
+  (`node --test tests/gym.test.js`).
 
 ## In progress
-- Gym tab: workouts, records, progression, cardio, weekly summary.
+- The acceptance tests.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
