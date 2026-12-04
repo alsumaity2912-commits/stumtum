@@ -61,10 +61,11 @@ export function weightChart(points, today) {
     for (const p of dots) chart.append(svg('circle', { class: `dot ${series}`, cx: x(p.day), cy: y(value(p)), r: 4 }));
   }
 
-  const table = h('table', { class: 'sr-only' },
+  // the same numbers for screen readers; wrapped, because a table cannot be shrunk out of the layout itself
+  const table = h('div', { class: 'sr-only' }, h('table', {},
     h('caption', {}, `Weight, last ${CHART_DAYS} days`),
     h('thead', {}, h('tr', {}, h('th', {}, 'Day'), h('th', {}, 'kg'), h('th', {}, '7-day average'))),
-    h('tbody', {}, points.map((p) => h('tr', {}, h('td', {}, p.day), h('td', {}, fmt(p.kg)), h('td', {}, fmt(p.average))))));
+    h('tbody', {}, points.map((p) => h('tr', {}, h('td', {}, p.day), h('td', {}, fmt(p.kg)), h('td', {}, fmt(p.average)))))));
 
   return [chart, table];
 }

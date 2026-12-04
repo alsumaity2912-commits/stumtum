@@ -144,6 +144,15 @@ test('body weight by date, 90-day chart and 7-day average; the calorie target in
   await d.page.getByRole('button', { name: 'Save' }).click();
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
 
+  // no empty space to scroll into below the page, and nothing wider than the phone
+  const size = await d.page.evaluate(() => ({
+    scroll: document.documentElement.scrollHeight,
+    main: Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + window.scrollY),
+    wide: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  assert.ok(size.scroll <= Math.max(size.main, 844) + 1, `page ${size.scroll}px tall for ${size.main}px of content`);
+  assert.ok(size.wide <= 0, `page is ${size.wide}px wider than the screen`);
+
   // saving again for the same day replaces it
   await d.page.fill('#weight-kg', '80');
   await d.page.getByRole('button', { name: 'Save' }).click();
