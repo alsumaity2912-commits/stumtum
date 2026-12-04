@@ -20,9 +20,11 @@ No problem reached the limit of 5 fix attempts.
   WSL (needed by both) is not installed. The CLI's Docker-free runtime only ships for Linux and macOS.
 - Tried: looked for `docker`, `podman`, WSL, and a native runtime for Windows.
 - Not tried on purpose: installing WSL or Docker (administrator rights, restart, licence terms).
-- Status: **blocked here.** The tests run against `tests/stack/` instead: a real Postgres engine running
-  `supabase/schema.sql`, the real Edge Function under Deno, the real `supabase-js` in headless Edge, and
-  a small stand-in for the sign-in and data services.
+- Status: **solved on GitHub, still not possible on this PC.** Here the tests run against `tests/stack/`:
+  a real Postgres engine running `supabase/schema.sql`, the real Edge Function under Deno, the real
+  `supabase-js` in headless Edge, and a small stand-in for sign-in and data. Since the first push, the
+  GitHub workflow also runs them against a real `supabase start` stack, and they pass (58 pass, 0 fail,
+  2 stand-in-only tests skipped, line A not met).
 
 ## Fixed along the way
 - Browser tests checked the screen before saves had finished (the "network idle" wait only fires once

@@ -3,45 +3,36 @@
 Updated after every working step.
 
 ## Done
-- Database SQL (`supabase/schema.sql`): tables, owner-only row-level security, one-account guard.
-- Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback,
-  signed-in user only, USDA key read from the project secret.
-- Logic (`docs/js/core/`): text parser, food list, nutrition and calorie goal, records, progression,
-  week summary, weight averages.
-- App (`docs/`): sign-in without sign-up, one visible tab plus settings, food tab, gym tab.
-- App icon: the 🐍 emoji on the app background (`npm run icons` redraws it).
-- The app is named **stumtum** (page, Home Screen and sign-in name; project ids; repository name in
-  `README.md`). The folder on this computer is still `sumsum`: the name `stumtum` is taken there.
-- Tests (`npm test`): **60 pass, 0 fail, 1 marked not met** (61 in all, about a minute).
-  Acceptance tests are in `tests/acceptance.test.js`.
-- Setup check (`npm run check-live`), setup steps and free-tier limits (`README.md`).
-- GitHub workflow for a real `supabase start` stack (`.github/workflows/stack-tests.yml`).
+- **Online:** https://alsumaity2912-commits.github.io/stumtum/ (GitHub Pages, `main`, folder `/docs`).
+- **Supabase project `stumtum`** (Free plan, Mumbai): `supabase/schema.sql` run (7 tables, row-level
+  security on all of them, one-account guard, nothing open to signed-out visitors), sign-up closed,
+  `food` function deployed (legacy JWT check off; it checks sign-in itself), project URL and
+  publishable key in `docs/config.js`. `npm run check-live`: 11 of 11 pass.
+- App: sign-in without sign-up, one visible tab plus settings, food tab, gym tab, icon 🐍, named
+  **stumtum**. The folder on this computer is still `sumsum` (the name `stumtum` is taken there).
+- Database SQL, food function, logic, tests, setup check, setup steps and free-tier limits (`README.md`).
+- Tests on this computer (`npm test`): 60 pass, 0 fail, 1 marked not met.
+- Tests on GitHub against a real local Supabase stack: 58 pass, 0 fail, 2 skipped (they need the local
+  stand-in), 1 marked not met.
 
 ## In progress
-- Putting the app online. You approved creating the public repository `stumtum` and pushing to `main`
-  (with acceptance line 1 still unmet), and asked for the setup to be finished.
-
-## Not verified
-- Nothing has run against a real Supabase project or a real `supabase start` stack. The workflow file
-  has never been run (its external-stack code path was run here against the stand-in).
-- Not tried on a real iPhone / Safari. Browser tests use headless Microsoft Edge at iPhone size.
-- No call has been made with your own USDA key (recorded responses only).
-
-## Blocked
-- **Creating the repository and the Supabase project:** GitHub and Supabase are signed out in the
-  browser used for this, the connected GitHub token may not create repositories ("Resource not
-  accessible by personal access token"), and the Supabase command line is not signed in. No password
-  was entered anywhere.
-- **Acceptance test 1 as written** ("about 100 kcal"): USDA data gives 143 kcal, see `FAILURE_LOG.md`.
-- **Real local Supabase stack:** needs Docker on Windows (not installed, not attempted). The GitHub
-  workflow covers it after the first push.
+- Nothing. What is left needs you.
 
 ## Waiting for you
-1. Sign in to GitHub and to Supabase in the app's browser pane (both sign-in pages are open there).
-2. Later, by hand, because they involve a password and a key: add your account in Supabase
-   (Authentication, Users) and add the `USDA_API_KEY` secret (Edge Functions, Secrets).
+1. Add your account: Supabase, Authentication, Users, Add user, Create new user (auto confirm on).
+2. Get a USDA key (https://fdc.nal.usda.gov/api-key-signup.html) and save it as the secret
+   `USDA_API_KEY` (Supabase, Edge Functions, Secrets).
+3. Sign in at the address above and add "2 eggs": it should log 143 kcal.
+4. iPhone: open the address in Safari, Share, Add to Home Screen, sign in inside the app.
 
-The rest of the steps in `README.md` can then be done for you.
+## Not verified
+- Signing in on the live app, and any lookup with your own USDA key (only recorded responses so far).
+- A real iPhone / Safari. Browser tests use Edge and Chrome at iPhone size.
+
+## Open
+- **Acceptance test 1 as written** ("about 100 kcal"): USDA data gives 143 kcal, see `FAILURE_LOG.md`.
+  You approved pushing to `main` with this line unmet.
+- A local Supabase stack cannot run on this computer (needs Docker); GitHub runs it instead.
 
 ## Decisions made without you (change any of them)
 - Exactly one of Food and Gym shows at a time; the other is hidden (Food shows at first).
@@ -50,7 +41,7 @@ The rest of the steps in `README.md` can then be done for you.
   (`docs/config.js`).
 - Entries can be removed one by one (food, set, water "Undo"). There is no delete-all.
 - A database rule refuses a second account, besides closing sign-up.
-- The website is published from `docs/`.
+- The website is published from `docs/`. Database region: South Asia (Mumbai).
 
 ## Not included
 - Removing or renaming an exercise you added; deleting a body-weight day (saving again overwrites it).
