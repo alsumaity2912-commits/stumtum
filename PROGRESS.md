@@ -4,9 +4,11 @@ Updated after every working step. Newest state first.
 
 ## Done
 - Project folder, local git repository (branch `main`), packages, Supabase config.
+- Database SQL (`supabase/schema.sql`): tables, owner-only row-level security, one-account guard.
+  7 database tests pass (`node --test tests/sql.test.js`).
 
 ## In progress
-- Database SQL with row-level security.
+- USDA lookup Edge Function.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
