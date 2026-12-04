@@ -19,15 +19,18 @@ Updated after every working step. Newest state first.
 - Gym tab: sets by day, preset and own exercises, records flagged when beaten, +2.5 kg after 8 reps on
   every set, cardio, shared body weight, Monday-Sunday summary. 5 browser tests pass
   (`node --test tests/gym.test.js`).
+- Acceptance tests (`tests/acceptance.test.js`). Whole suite: 57 pass, 0 fail, 1 marked not met
+  (`npm test`): the literal "about 100 kcal" line, see `FAILURE_LOG.md`.
 
 ## In progress
-- The acceptance tests.
+- Real-stack run on GitHub, setup check, setup steps and limits.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
   and WSL is not installed either. Installing them needs administrator rights and a restart, so it was
   not attempted. Tests run against a local stand-in instead (see `FAILURE_LOG.md`).
 - **Push to GitHub:** no `sumsum` repository exists on the account yet (it is yours to create).
+- **Acceptance test 1 as written** ("about 100 kcal"): needs your decision, see `FAILURE_LOG.md`.
 
 ## Waiting for you
 - Listed in `README.md` under "Setup steps".
