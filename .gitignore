@@ -1,0 +1,9 @@
+node_modules/
+test-output/
+supabase/.temp/
+supabase/.branches/
+# Local secrets for the local Supabase stack. Never commit real keys.
+.env
+.env.*
+supabase/.env
+supabase/functions/.env
