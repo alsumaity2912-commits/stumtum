@@ -1,4 +1,4 @@
-# sumsum
+# stumtum
 
 A personal food, gym and weight tracker for one person. Plain HTML, CSS and JavaScript, installed on
 an iPhone from Safari with "Add to Home Screen". Data lives in your own free Supabase project.
@@ -24,11 +24,11 @@ FAILURE_LOG.md         what failed and where it stands
 
 ## Setup steps (yours, in this order)
 
-1. **Create the GitHub repository** named `sumsum`: public (free GitHub Pages needs a public repository)
+1. **Create the GitHub repository** named `stumtum`: public (free GitHub Pages needs a public repository)
    and empty (no README, licence or .gitignore).
 2. **Push this folder** to it, from this folder:
    ```powershell
-   git remote add origin https://github.com/<your-user>/sumsum.git
+   git remote add origin https://github.com/<your-user>/stumtum.git
    ```
    ```powershell
    git push -u origin main
@@ -50,7 +50,7 @@ FAILURE_LOG.md         what failed and where it stands
 9. **Fill in `docs/config.js`:** `SUPABASE_URL` (Project URL) and `SUPABASE_KEY` (the *publishable* key,
    never a secret key), from Settings, API Keys. Then commit and push.
 10. **Enable GitHub Pages:** repository Settings, Pages, Deploy from a branch, `main`, folder `/docs`.
-11. **Check it:** run `npm run check-live`, open `https://<your-user>.github.io/sumsum/`, sign in, and add
+11. **Check it:** run `npm run check-live`, open `https://<your-user>.github.io/stumtum/`, sign in, and add
     "2 eggs" (it should log 143 kcal).
 12. **iPhone:** open that address in Safari, Share, Add to Home Screen, then sign in inside the app.
 

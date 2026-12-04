@@ -19,7 +19,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-export function startAppServer({ port = 0, config = null, prefix = '/sumsum/' } = {}) {
+export function startAppServer({ port = 0, config = null, prefix = '/stumtum/' } = {}) {
   const server = http.createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://app');
     if (!pathname.startsWith(prefix)) {

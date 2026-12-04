@@ -1,5 +1,5 @@
 -- =====================================================================================
--- sumsum database setup.
+-- stumtum database setup.
 --
 -- Run it once:  Supabase dashboard -> SQL Editor -> New query -> paste all -> Run.
 -- Safe to run again: it only adds what is missing. It never deletes data.

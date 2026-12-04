@@ -10,6 +10,8 @@ Updated after every working step.
   week summary, weight averages.
 - App (`docs/`): sign-in without sign-up, one visible tab plus settings, food tab, gym tab.
 - App icon: the 🐍 emoji on the app background (`npm run icons` redraws it).
+- The app is named **stumtum** (page, Home Screen and sign-in name; project ids; repository name in
+  `README.md`). The folder on this computer is still `sumsum`: the name `stumtum` is taken there.
 - Tests (`npm test`): **60 pass, 0 fail, 1 marked not met** (61 in all, about a minute).
   Acceptance tests are in `tests/acceptance.test.js`.
 - Setup check (`npm run check-live`), setup steps and free-tier limits (`README.md`).

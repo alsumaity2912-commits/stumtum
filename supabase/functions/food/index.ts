@@ -1,4 +1,4 @@
-// Food data lookup for sumsum. One file, so it can be pasted into the dashboard editor.
+// Food data lookup for stumtum. One file, so it can be pasted into the dashboard editor.
 //
 // USDA FoodData Central first, Open Food Facts (no key) when USDA has nothing.
 // The USDA key is the project secret USDA_API_KEY. It is only sent to USDA, in a

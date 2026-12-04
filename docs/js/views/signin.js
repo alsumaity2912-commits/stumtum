@@ -19,7 +19,7 @@ export function signInView({ onSignedIn }) {
       }
     }),
   },
-    h('h1', {}, 'sumsum'),
+    h('h1', {}, 'stumtum'),
     h('label', { for: 'email' }, 'Email', email),
     h('label', { for: 'password' }, 'Password', password),
     button);

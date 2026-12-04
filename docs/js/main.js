@@ -6,7 +6,7 @@ import { gymView } from './views/gym.js';
 import { settingsView } from './views/settings.js';
 import { signInView } from './views/signin.js';
 
-const HIDDEN_KEY = 'sumsum:hidden-tab';
+const HIDDEN_KEY = 'stumtum:hidden-tab';
 const NAMES = { food: 'Food', gym: 'Gym', settings: 'Settings' };
 const app = document.getElementById('app');
 const tabs = document.getElementById('tabs');
