@@ -31,9 +31,16 @@ export function startAppServer({ port = 0, config = null, prefix = '/sumsum/' } 
     const file = path.resolve(SITE, name);
     if (!file.startsWith(path.resolve(SITE) + path.sep)) { res.writeHead(403); return res.end(); }
     try {
-      const body = config && name === 'config.js'
-        ? `export default ${JSON.stringify(config)};\n`
-        : await readFile(file);
+      let body;
+      if (config && name === 'config.js') {
+        body = `export default ${JSON.stringify(config)};\n`;
+      } else {
+        body = await readFile(file);
+        // a local project (tests) lives at another address: let the page's security policy reach it
+        if (config && name === 'index.html') {
+          body = body.toString('utf8').replace("connect-src 'self'", `connect-src 'self' ${new URL(config.SUPABASE_URL).origin}`);
+        }
+      }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       res.end(body);
     } catch {

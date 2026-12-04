@@ -58,6 +58,8 @@ test('unlisted foods are offered to pick or search', async () => {
   // listed food, unknown weight: needs grams before it can be added
   await addFood(d.page, '1 banana');
   const banana = d.page.locator('.pending');
+  await d.tab('Settings'); // waiting items survive a look at another tab
+  await d.tab('Food');
   await banana.getByRole('button', { name: /^Bananas, raw/ }).click();
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
   assert.equal(await logLines(d.page), 1);

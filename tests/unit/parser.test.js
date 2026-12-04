@@ -77,7 +77,11 @@ test('items the rules cannot settle are left to pick or search', () => {
     '2 egg whites',
     '200 g salmon',
     '1 slice cheese',
+    '200 ml 2% milk', // a different milk: never logged as whole milk
+    '1 cup 1% milk',
+    '2 x 2 eggs',
   ]) assert.equal(one(text).matched, false, text);
+  assert.deepEqual([grams('chicken (200 g)'), fdc('chicken (200 g)')], [200, 171477]);
   assert.equal(one('200 g salmon').grams, 200); // the known amount is kept for the picker
   assert.equal(one('1 banana').food.fdcId, 173944); // food known, only the weight is missing
   assert.equal(one('1 cup yogurt').name, 'yogurt');

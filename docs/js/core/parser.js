@@ -56,6 +56,7 @@ const ratio = (s) => { const [a, b] = s.split('/').map(Number); return a / b; };
 
 export function parseItem(raw) {
   const text = raw.toLowerCase()
+    .replace(/[()[\]]/g, ' ') // chicken (200 g)
     .replace(/(\d)\s*×/g, '$1 x ')
     .replace(/(\d|[½¼¾⅓⅔])(?=[a-z])/g, '$1 ') // 200g, 2x
     .replace(/\bx(?=\d)/g, 'x ') // x2

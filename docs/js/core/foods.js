@@ -59,7 +59,8 @@ const BY_ALIAS = new Map(FOODS.flatMap((f) => f.aliases.map((a) => [a, f])));
  * Returns { food, plural } or null.
  */
 export function findFood(name) {
-  const phrase = name.toLowerCase().replace(/[^a-z\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+  // digits and % stay: "2% milk" must not become "milk"
+  const phrase = name.toLowerCase().replace(/[.,!?'"()]/g, ' ').replace(/\s+/g, ' ').trim();
   if (BY_ALIAS.has(phrase)) return { food: BY_ALIAS.get(phrase), plural: false };
   const singular = phrase.replace(/s$/, '');
   if (singular !== phrase && BY_ALIAS.has(singular)) return { food: BY_ALIAS.get(singular), plural: true };

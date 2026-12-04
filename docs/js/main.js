@@ -14,6 +14,7 @@ const tabs = document.getElementById('tabs');
 let signedIn = false;
 let hiddenTab = readCache();
 let current = null; // { name, view }
+let views = {}; // kept while signed in, so switching tabs loses nothing half-typed
 
 function readCache() {
   try {
@@ -38,10 +39,14 @@ function drawTabs() {
   tabs.hidden = false;
 }
 
+const create = {
+  food: foodView,
+  gym: gymView,
+  settings: () => settingsView({ hiddenTab: () => hiddenTab, setHiddenTab, signOut }),
+};
+
 async function show(name) {
-  const view = name === 'food' ? foodView()
-    : name === 'gym' ? gymView()
-    : settingsView({ hiddenTab: () => hiddenTab, setHiddenTab, signOut });
+  const view = (views[name] ??= create[name]());
   current = { name, view };
   fill(app, view.el);
   drawTabs();
@@ -70,6 +75,7 @@ async function enter() {
 function showSignIn() {
   signedIn = false;
   current = null;
+  views = {};
   tabs.hidden = true;
   fill(app, signInView({ onSignedIn: enter }).el);
 }
