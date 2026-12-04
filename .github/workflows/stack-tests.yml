@@ -1,0 +1,49 @@
+# Runs the whole test suite on GitHub's machines, with the browser tests pointed at a
+# real local Supabase stack (`supabase start` needs Docker, which these runners have).
+# No real keys: the "USDA key" is a made-up value and the replies are recorded fixtures.
+name: tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-supabase-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FAKE_USDA_KEY: FAKE-USDA-KEY-for-tests-7c1f9a
+      FIXTURE_PORT: "4999"
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Point the food function at the recorded responses
+        run: |
+          {
+            echo "USDA_API_KEY=$FAKE_USDA_KEY"
+            echo "USDA_BASE_URL=http://host.docker.internal:$FIXTURE_PORT/fdc/v1"
+            echo "OFF_BASE_URL=http://host.docker.internal:$FIXTURE_PORT"
+          } > supabase/functions/.env
+
+      - name: Start the local Supabase stack
+        run: npx supabase start -x studio,realtime,storage-api,imgproxy,mailpit,postgres-meta,logflare,vector,supavisor
+
+      - name: Tests
+        env:
+          BROWSER_CHANNEL: chrome
+        run: |
+          npx supabase status -o env > "$RUNNER_TEMP/stack.env"
+          set -a; . "$RUNNER_TEMP/stack.env"; set +a
+          export STACK_URL="$API_URL" STACK_ANON_KEY="$ANON_KEY" STACK_SERVICE_KEY="$SERVICE_ROLE_KEY"
+          export STACK_USDA_KEY="$FAKE_USDA_KEY"
+          npm test

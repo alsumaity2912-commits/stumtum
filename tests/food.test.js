@@ -104,6 +104,11 @@ test('water: quick-add, total against 2000 ml, undo', async () => {
     assert.equal(await text(d.page, '#water-total'), total, button);
   }
   assert.match(await d.page.locator('#water-total').locator('..').textContent(), /\/ 2000 ml$/);
+
+  // two quick taps count twice, even while the first is still being saved
+  await d.page.getByRole('button', { name: '+250 ml' }).dblclick();
+  await idle(d.page);
+  assert.equal(await text(d.page, '#water-total'), '750 ml');
   await d.close();
 });
 

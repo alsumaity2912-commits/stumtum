@@ -34,7 +34,10 @@ async function every(build) {
 export const auth = {
   session: async () => check(await sb().auth.getSession()).session,
   signIn: async (email, password) => { check(await sb().auth.signInWithPassword({ email, password })); },
-  signOut: async () => { check({ data: null, ...(await sb().auth.signOut({ scope: 'local' })) }); },
+  signOut: async () => {
+    const { error } = await sb().auth.signOut({ scope: 'local' }); // this device only
+    if (error) throw error;
+  },
   onSignedOut: (callback) => {
     sb().auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') setTimeout(callback, 0);

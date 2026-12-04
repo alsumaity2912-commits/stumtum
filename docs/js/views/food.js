@@ -5,7 +5,7 @@ import { addDays, isDay, shortDay, toDay } from '../core/dates.js';
 import { calorieGoal, scaleFood, totals } from '../core/nutrition.js';
 import { parseFoodText } from '../core/parser.js';
 import { CHART_DAYS, chartSeries, sevenDayAverage } from '../core/weight.js';
-import { action, fill, fmt, form, h, numberInput, readNumber, showError } from '../ui.js';
+import { action, eachTap, fill, fmt, form, h, numberInput, readNumber, showError } from '../ui.js';
 import { weightChart } from './chart.js';
 
 /** The row saved for `grams` of a looked-up food. `order` keeps the typed order. */
@@ -79,7 +79,9 @@ export function foodView() {
     const query = h('input', { type: 'search', 'aria-label': 'Search', value: item.name || item.raw, enterkeyhint: 'search' });
     const results = h('ul', { class: 'results' });
 
+    let adding = false; // one entry per card, whichever result is tapped
     const choose = (found) => action(async () => {
+      if (adding) return;
       let amount;
       try {
         amount = readNumber(grams, { min: 0.1, max: 10000 });
@@ -87,7 +89,12 @@ export function foodView() {
         grams.focus();
         throw e;
       }
-      await food.add([entry(toDay(), item.raw, found, amount)]);
+      adding = true;
+      try {
+        await food.add([entry(toDay(), item.raw, found, amount)]);
+      } finally {
+        adding = false;
+      }
       card.remove();
       await refresh();
     });
@@ -158,7 +165,7 @@ export function foodView() {
   let lastWater = null;
   const addWater = (ml) => h('button', {
     type: 'button',
-    onclick: action(async () => { await water.add(toDay(), ml); await refresh(); }),
+    onclick: eachTap(async () => { await water.add(toDay(), ml); await refresh(); }),
   }, `+${ml} ml`);
   const undoWater = h('button', {
     type: 'button',

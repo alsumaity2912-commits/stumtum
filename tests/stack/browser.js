@@ -18,6 +18,8 @@ export async function openDevice(browser, stack, { signIn = true } = {}) {
   const inFlight = new Set();
   pending.set(page, inFlight);
   page.on('pageerror', (e) => crashes.push(e.message));
+  // anything the page's Content-Security-Policy blocks is a bug too
+  page.on('console', (m) => { if (/Content.Security.Policy/i.test(m.text())) crashes.push(m.text()); });
   context.on('request', (r) => inFlight.add(r));
   context.on('requestfinished', (r) => inFlight.delete(r));
   context.on('requestfailed', (r) => inFlight.delete(r));

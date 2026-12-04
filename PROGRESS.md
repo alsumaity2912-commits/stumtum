@@ -1,36 +1,45 @@
 # Progress
 
-Updated after every working step. Newest state first.
+Updated after every working step.
 
 ## Done
-- Project folder, local git repository (branch `main`), packages, Supabase config.
 - Database SQL (`supabase/schema.sql`): tables, owner-only row-level security, one-account guard.
-  7 database tests pass (`node --test tests/sql.test.js`).
-- Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback, signed-in
-  user only. 8 tests pass under Deno against recorded responses (`node --test tests/function.test.js`).
-- Logic in `docs/js/core/`: text parser, keyword list, nutrition and calorie goal, records, progression,
-  week summary, weight averages. 18 unit tests pass (`node --test "tests/unit/*.test.js"`).
-- App shell: sign-in (no sign-up), one visible tab, settings (hidden tab, calorie goal, sign out),
-  icons, vendored supabase-js. Local stand-in stack in `tests/stack/`. 4 browser tests pass
-  (`node --test tests/app.test.js`).
-- Food tab: free-text entry, pick/search for unlisted items, Open Food Facts results, totals against the
-  calorie goal, water with undo, body weight by date, 90-day chart with 7-day average. 5 browser tests
-  pass (`node --test tests/food.test.js`).
-- Gym tab: sets by day, preset and own exercises, records flagged when beaten, +2.5 kg after 8 reps on
-  every set, cardio, shared body weight, Monday-Sunday summary. 5 browser tests pass
-  (`node --test tests/gym.test.js`).
-- Acceptance tests (`tests/acceptance.test.js`). Whole suite: 57 pass, 0 fail, 1 marked not met
-  (`npm test`): the literal "about 100 kcal" line, see `FAILURE_LOG.md`.
+- Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback,
+  signed-in user only, USDA key read from the project secret.
+- Logic (`docs/js/core/`): text parser, food list, nutrition and calorie goal, records, progression,
+  week summary, weight averages.
+- App (`docs/`): sign-in without sign-up, one visible tab plus settings, food tab, gym tab, icons.
+- Tests (`npm test`): **59 pass, 0 fail, 1 marked not met** (60 in all, about a minute).
+  Acceptance tests are in `tests/acceptance.test.js`.
+- Setup check (`npm run check-live`), setup steps and free-tier limits (`README.md`).
+- GitHub workflow for a real `supabase start` stack (`.github/workflows/stack-tests.yml`).
 
-## In progress
-- Real-stack run on GitHub, setup check, setup steps and limits.
+## Not verified
+- Nothing has run against a real Supabase project or a real `supabase start` stack. The workflow file
+  has never been run (its external-stack code path was run here against the stand-in).
+- Not tried on a real iPhone / Safari. Browser tests use headless Microsoft Edge at iPhone size.
+- No call has been made with your own USDA key (recorded responses only).
 
 ## Blocked
-- **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
-  and WSL is not installed either. Installing them needs administrator rights and a restart, so it was
-  not attempted. Tests run against a local stand-in instead (see `FAILURE_LOG.md`).
-- **Push to GitHub:** no `sumsum` repository exists on the account yet (it is yours to create).
-- **Acceptance test 1 as written** ("about 100 kcal"): needs your decision, see `FAILURE_LOG.md`.
+- **Acceptance test 1 as written** ("about 100 kcal"): USDA data gives 143 kcal. Needs your decision,
+  see `FAILURE_LOG.md`.
+- **Real local Supabase stack:** needs Docker on Windows (not installed, not attempted).
+- **Push to `main` on GitHub:** the repository does not exist yet (it is yours to create), and the
+  "all tests pass" rule waits on the decision above.
 
 ## Waiting for you
-- Listed in `README.md` under "Setup steps".
+Setup steps in `README.md`: create the repository, create the Supabase project, run the SQL, add your
+account, close sign-up, deploy the `food` function, add the USDA key, fill `docs/config.js`, enable
+GitHub Pages.
+
+## Decisions made without you (change any of them)
+- Exactly one of Food and Gym shows at a time; the other is hidden (Food shows at first).
+- A food is logged without asking only when it is on the keyword list and its weight is known.
+- The calculated calorie target never goes below 1500 kcal, and the loss rate is at most 1 kg a week
+  (`docs/config.js`).
+- Entries can be removed one by one (food, set, water "Undo"). There is no delete-all.
+- A database rule refuses a second account, besides closing sign-up.
+- The website is published from `docs/`.
+
+## Not included
+- Removing or renaming an exercise you added; deleting a body-weight day (saving again overwrites it).

@@ -100,10 +100,11 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on table public.%I from anon, authenticated', t);
     execute format('grant select, insert, update, delete on table public.%I to authenticated', t);
-    execute format('drop policy if exists owner_only on public.%I', t);
-    execute format(
-      'create policy owner_only on public.%I for all to authenticated '
-      'using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
+    if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = t and policyname = 'owner_only') then
+      execute format(
+        'create policy owner_only on public.%I for all to authenticated '
+        'using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
+    end if;
   end loop;
 end
 $$;

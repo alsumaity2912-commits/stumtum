@@ -32,6 +32,17 @@ export function action(fn) {
   };
 }
 
+/** Like action(), but every tap counts: for quick-add buttons tapped twice on purpose. */
+export function eachTap(fn) {
+  return async () => {
+    try {
+      await fn();
+    } catch (e) {
+      showError(e);
+    }
+  };
+}
+
 /** Create an element. Text always goes in as text, never as HTML. */
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
