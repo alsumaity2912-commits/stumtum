@@ -13,8 +13,12 @@ Updated after every working step. Newest state first.
 - Logic in `docs/js/core/`: text parser, keyword list, nutrition and calorie goal, records, progression,
   week summary, weight averages. 18 unit tests pass (`node --test "tests/unit/*.test.js"`).
 
+- App shell: sign-in (no sign-up), one visible tab, settings (hidden tab, calorie goal, sign out),
+  icons, vendored supabase-js. Local stand-in stack in `tests/stack/`. 4 browser tests pass
+  (`node --test tests/app.test.js`).
+
 ## In progress
-- App shell: sign-in, tabs, settings; local stand-in stack for browser tests.
+- Food tab: entry and picking, totals, water, weight chart.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
