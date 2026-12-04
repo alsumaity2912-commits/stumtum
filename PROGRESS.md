@@ -7,8 +7,11 @@ Updated after every working step. Newest state first.
 - Database SQL (`supabase/schema.sql`): tables, owner-only row-level security, one-account guard.
   7 database tests pass (`node --test tests/sql.test.js`).
 
+- Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback, signed-in
+  user only. 8 tests pass under Deno against recorded responses (`node --test tests/function.test.js`).
+
 ## In progress
-- USDA lookup Edge Function.
+- Food text parser, nutrition, calorie goal, records and progression logic.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed

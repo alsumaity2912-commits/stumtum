@@ -1,0 +1,104 @@
+{
+ "count": 16,
+ "page": 1,
+ "page_count": 8,
+ "page_size": 8,
+ "products": [
+  {
+   "code": "6281007023122",
+   "product_name": "Almarai fresh laban full fat",
+   "brands": "Almarai",
+   "nutriments": {
+    "energy-kcal_100g": 62.22,
+    "energy_100g": 260,
+    "proteins_100g": 3.16,
+    "carbohydrates_100g": 4.61,
+    "fat_100g": 3.44
+   }
+  },
+  {
+   "code": "6281007110808",
+   "product_name": "marai Fresh Laban",
+   "brands": "Almarai, المراعي",
+   "nutriments": {
+    "energy-kcal_100g": 60,
+    "energy_100g": 253,
+    "proteins_100g": 3,
+    "carbohydrates_100g": 4.7,
+    "fat_100g": 3.3
+   }
+  },
+  {
+   "code": "6281007023221",
+   "product_name": "ALMARAI FRESH LABAN STRAWBERRY 180ML",
+   "brands": "al MARAI",
+   "nutriments": {
+    "energy-kcal_100g": 86.66,
+    "energy_100g": 368,
+    "proteins_100g": 3.11,
+    "carbohydrates_100g": 16.11,
+    "fat_100g": 1.11
+   }
+  },
+  {
+   "code": "6281007034067",
+   "product_name": "Laban",
+   "brands": "Almarai, المراعي",
+   "nutriments": {
+    "energy-kcal_100g": 200,
+    "energy_100g": 673,
+    "proteins_100g": 8,
+    "carbohydrates_100g": 12,
+    "fat_100g": 9
+   }
+  },
+  {
+   "code": "6281007110501",
+   "product_name": "لبن المراعي قليل الدسم",
+   "brands": "Almarai",
+   "nutriments": {
+    "energy-kcal_100g": 42.8,
+    "energy_100g": 181.08,
+    "proteins_100g": 3.28,
+    "carbohydrates_100g": 4.76,
+    "fat_100g": 1.2
+   }
+  },
+  {
+   "code": "6281007039581",
+   "product_name": "ALMARAI MANGO LABAN 180ML",
+   "brands": "Almarai",
+   "nutriments": {
+    "energy-kcal_100g": 86.11,
+    "energy_100g": 339,
+    "proteins_100g": 3.11,
+    "carbohydrates_100g": 16.11,
+    "fat_100g": 1.11
+   }
+  },
+  {
+   "code": "6281007118231",
+   "product_name": "almarai",
+   "brands": "Almarai, المراعي",
+   "nutriments": {
+    "energy-kcal_100g": 42.8,
+    "energy_100g": 179,
+    "proteins_100g": 3.28,
+    "carbohydrates_100g": 4.76,
+    "fat_100g": 1.2
+   }
+  },
+  {
+   "code": "6281007044462",
+   "product_name": "fresh Laban vetal",
+   "brands": "almarai, المراعي",
+   "nutriments": {
+    "energy-kcal_100g": 50,
+    "energy_100g": 209,
+    "proteins_100g": 3.1,
+    "carbohydrates_100g": 4.8,
+    "fat_100g": 2
+   }
+  }
+ ]
+}
