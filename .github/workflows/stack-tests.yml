@@ -42,7 +42,7 @@ jobs:
         env:
           BROWSER_CHANNEL: chrome
         run: |
-          npx supabase status -o env > "$RUNNER_TEMP/stack.env"
+          npx supabase status -o env | grep -E '^[A-Z0-9_]+=' > "$RUNNER_TEMP/stack.env" # only the assignments
           set -a; . "$RUNNER_TEMP/stack.env"; set +a
           export STACK_URL="$API_URL" STACK_ANON_KEY="$ANON_KEY" STACK_SERVICE_KEY="$SERVICE_ROLE_KEY"
           export STACK_USDA_KEY="$FAKE_USDA_KEY"

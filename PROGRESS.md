@@ -18,7 +18,8 @@ Updated after every working step.
 - GitHub workflow for a real `supabase start` stack (`.github/workflows/stack-tests.yml`).
 
 ## In progress
-- Nothing. Everything left needs you (see "Blocked" and "Waiting for you").
+- Putting the app online. You approved creating the public repository `stumtum` and pushing to `main`
+  (with acceptance line 1 still unmet), and asked for the setup to be finished.
 
 ## Not verified
 - Nothing has run against a real Supabase project or a real `supabase start` stack. The workflow file
@@ -27,16 +28,20 @@ Updated after every working step.
 - No call has been made with your own USDA key (recorded responses only).
 
 ## Blocked
-- **Acceptance test 1 as written** ("about 100 kcal"): USDA data gives 143 kcal. Needs your decision,
-  see `FAILURE_LOG.md`.
-- **Real local Supabase stack:** needs Docker on Windows (not installed, not attempted).
-- **Push to `main` on GitHub:** the repository does not exist yet (it is yours to create), and the
-  "all tests pass" rule waits on the decision above.
+- **Creating the repository and the Supabase project:** GitHub and Supabase are signed out in the
+  browser used for this, the connected GitHub token may not create repositories ("Resource not
+  accessible by personal access token"), and the Supabase command line is not signed in. No password
+  was entered anywhere.
+- **Acceptance test 1 as written** ("about 100 kcal"): USDA data gives 143 kcal, see `FAILURE_LOG.md`.
+- **Real local Supabase stack:** needs Docker on Windows (not installed, not attempted). The GitHub
+  workflow covers it after the first push.
 
 ## Waiting for you
-Setup steps in `README.md`: create the repository, create the Supabase project, run the SQL, add your
-account, close sign-up, deploy the `food` function, add the USDA key, fill `docs/config.js`, enable
-GitHub Pages.
+1. Sign in to GitHub and to Supabase in the app's browser pane (both sign-in pages are open there).
+2. Later, by hand, because they involve a password and a key: add your account in Supabase
+   (Authentication, Users) and add the `USDA_API_KEY` secret (Edge Functions, Secrets).
+
+The rest of the steps in `README.md` can then be done for you.
 
 ## Decisions made without you (change any of them)
 - Exactly one of Food and Gym shows at a time; the other is hidden (Food shows at first).
