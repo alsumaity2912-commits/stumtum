@@ -6,19 +6,19 @@ Updated after every working step. Newest state first.
 - Project folder, local git repository (branch `main`), packages, Supabase config.
 - Database SQL (`supabase/schema.sql`): tables, owner-only row-level security, one-account guard.
   7 database tests pass (`node --test tests/sql.test.js`).
-
 - Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback, signed-in
   user only. 8 tests pass under Deno against recorded responses (`node --test tests/function.test.js`).
-
 - Logic in `docs/js/core/`: text parser, keyword list, nutrition and calorie goal, records, progression,
   week summary, weight averages. 18 unit tests pass (`node --test "tests/unit/*.test.js"`).
-
 - App shell: sign-in (no sign-up), one visible tab, settings (hidden tab, calorie goal, sign out),
   icons, vendored supabase-js. Local stand-in stack in `tests/stack/`. 4 browser tests pass
   (`node --test tests/app.test.js`).
+- Food tab: free-text entry, pick/search for unlisted items, Open Food Facts results, totals against the
+  calorie goal, water with undo, body weight by date, 90-day chart with 7-day average. 5 browser tests
+  pass (`node --test tests/food.test.js`).
 
 ## In progress
-- Food tab: entry and picking, totals, water, weight chart.
+- Gym tab: workouts, records, progression, cardio, weekly summary.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed

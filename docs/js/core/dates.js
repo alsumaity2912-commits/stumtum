@@ -34,3 +34,8 @@ export function isDay(value) {
 export function shortDay(day) {
   return utc(day).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
 }
+
+/** "4 Dec" */
+export function dayMonth(day) {
+  return utc(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}

@@ -82,6 +82,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 .small { display: block; font-size: 0.8rem; color: var(--muted); }
 .amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
+.bar + .row { margin-top: 10px; }
+form.row { flex-wrap: nowrap; }
+
 /* totals */
 .big { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
 .of { color: var(--muted); }
@@ -96,7 +99,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .pending { border: 1px solid var(--accent); }
 .pending .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .pending .raw { font-weight: 600; overflow-wrap: anywhere; }
-.pending .grams { max-width: 130px; margin-bottom: 8px; }
+.pending .grams { max-width: 130px; margin: 10px 0 4px; }
 .results button { width: 100%; text-align: left; margin-top: 6px; font-weight: 400; }
 
 /* gym */
