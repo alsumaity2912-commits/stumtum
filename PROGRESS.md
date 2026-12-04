@@ -10,8 +10,11 @@ Updated after every working step. Newest state first.
 - Food-lookup Edge Function (`supabase/functions/food`): USDA first, Open Food Facts fallback, signed-in
   user only. 8 tests pass under Deno against recorded responses (`node --test tests/function.test.js`).
 
+- Logic in `docs/js/core/`: text parser, keyword list, nutrition and calorie goal, records, progression,
+  week summary, weight averages. 18 unit tests pass (`node --test "tests/unit/*.test.js"`).
+
 ## In progress
-- Food text parser, nutrition, calorie goal, records and progression logic.
+- App shell: sign-in, tabs, settings; local stand-in stack for browser tests.
 
 ## Blocked
 - **Real local Supabase stack (Supabase CLI):** needs Docker (or Podman) on Windows; none is installed
