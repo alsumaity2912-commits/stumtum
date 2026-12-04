@@ -96,6 +96,19 @@ test('a second account cannot be created, even with sign-ups left open', async (
   await db.close();
 });
 
+test('the guard works when the sign-in service itself adds the account (not a superuser)', async () => {
+  const db = await createDatabase();
+  // like Supabase: auth.users belongs to the sign-in service's own role
+  await db.exec(`
+    create role supabase_auth_admin nologin;
+    grant usage on schema auth to supabase_auth_admin;
+    grant select, insert, delete on auth.users to supabase_auth_admin;
+    set role supabase_auth_admin;`);
+  await db.query(`insert into auth.users (id, email) values ($1, 'me@example.com')`, [A]); // the first account works
+  await assert.rejects(db.query(`insert into auth.users (id, email) values ($1, 'second@example.com')`, [B]), /sign-up is closed/);
+  await db.close();
+});
+
 test('the database refuses nonsense values', async () => {
   const db = await twoAccounts();
   const bad = [

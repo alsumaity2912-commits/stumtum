@@ -9,7 +9,7 @@ Updated after every working step.
 - Logic (`docs/js/core/`): text parser, food list, nutrition and calorie goal, records, progression,
   week summary, weight averages.
 - App (`docs/`): sign-in without sign-up, one visible tab plus settings, food tab, gym tab, icons.
-- Tests (`npm test`): **59 pass, 0 fail, 1 marked not met** (60 in all, about a minute).
+- Tests (`npm test`): **60 pass, 0 fail, 1 marked not met** (61 in all, about a minute).
   Acceptance tests are in `tests/acceptance.test.js`.
 - Setup check (`npm run check-live`), setup steps and free-tier limits (`README.md`).
 - GitHub workflow for a real `supabase start` stack (`.github/workflows/stack-tests.yml`).
