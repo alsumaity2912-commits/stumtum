@@ -260,6 +260,7 @@ export function foodView() {
   }
 
   const weightForm = form({
+    id: 'weight-form',
     class: 'row',
     onsubmit: action(async () => {
       const on = weightDay.value;

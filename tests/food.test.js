@@ -229,3 +229,25 @@ test('body weight by date, 90-day chart and 7-day average; the calorie target in
   assert.deepEqual(rows.map((r) => r.kg), [80]);
   await d.close();
 });
+
+test('the date under Body weight shows in full on narrow phones', async () => {
+  await stack.resetAccount();
+  const d = await openDevice(browser, stack);
+  for (const width of [320, 360, 375, 390, 430]) {
+    await d.page.setViewportSize({ width, height: 844 });
+    const box = await d.page.locator('#weight-day').evaluate((e) => {
+      const { width: has, left } = e.getBoundingClientRect();
+      const formLeft = e.form.getBoundingClientRect().left;
+      e.style.width = 'max-content';
+      e.style.minWidth = '0';
+      const needs = e.getBoundingClientRect().width; // what this browser needs for the whole date
+      e.style.width = '';
+      e.style.minWidth = '';
+      return { has, needs, indent: left - formLeft, wide: document.documentElement.scrollWidth - window.innerWidth };
+    });
+    assert.ok(box.has >= box.needs, `cut off at ${width}px: ${box.has}px of ${box.needs}px`);
+    assert.equal(box.indent, 0, `at ${width}px the box is not under its "Date" label`);
+    assert.ok(box.wide <= 0, `at ${width}px the page is ${box.wide}px wider than the screen`);
+  }
+  await d.close();
+});

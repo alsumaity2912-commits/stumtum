@@ -104,6 +104,13 @@ form.row { flex-wrap: nowrap; }
 .pending .grams { max-width: 130px; margin: 10px 0 4px; }
 .results button { width: 100%; text-align: left; margin-top: 6px; font-weight: 400; }
 
+/* body weight: the date always shows in full; on a very narrow phone Save moves below */
+#weight-form { flex-wrap: wrap; }
+#weight-form > label:first-child { flex: 0 0 auto; }
+#weight-form input[type="date"] { display: block; width: auto; min-width: 9.5rem; }
+#weight-form > label:nth-child(2) { flex: 1000 1 5.5em; } /* takes the spare room, not Save */
+#weight-form > button { flex: 1 0 auto; } /* full width when it is on its own line */
+
 /* gym */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.8rem; }
