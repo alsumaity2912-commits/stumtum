@@ -15,9 +15,12 @@ Updated after every working step.
   - **Your own food and calories:** fill in Calories and the words are logged as typed, with no lookup.
     An item waiting to be picked has its own Calories box, so the list is never forced.
   - The live database was updated for it (food entries may be your own, with no weight; no row existed).
+  - **Steps removed:** cardio is calories burned only. Nothing was deleted: the database keeps the old
+    `steps` column and whatever was saved in it.
+  - **Fixing a weight:** Body weight lists what you saved under the chart, each with **Change** and **×**.
+  - The date under Body weight shows in full on narrow phones (the year was cut off).
 - Database SQL, food function, logic, tests, setup check, setup steps and free-tier limits (`README.md`).
-- Tests on this computer (`npm test`): 64 pass, 0 fail, 1 marked not met.
-- Tests on GitHub against a real local Supabase stack: passed for the change above.
+- Tests on this computer (`npm test`): 66 pass, 0 fail, 1 marked not met.
 
 ## In progress
 - Nothing. What is left needs you.
@@ -38,6 +41,8 @@ Your account is made and a secret named `USDA_API_KEY` is saved.
 
 ## Decisions made without you (change any of them)
 - The app opens on Food.
+- The weight list shows the five newest, then "Show all". **×** removes that day at once, like the other
+  **×** buttons; a weight typed on the wrong date can only be fixed that way.
 - Your own food counts calories only (protein, carbs and fat count as zero) and stores no weight.
   The unused "hidden tab" column stays in the database, so nothing is deleted.
 - A food is logged without asking only when it is on the keyword list and its weight is known.
@@ -48,4 +53,4 @@ Your account is made and a secret named `USDA_API_KEY` is saved.
 - The website is published from `docs/`. Database region: South Asia (Mumbai).
 
 ## Not included
-- Removing or renaming an exercise you added; deleting a body-weight day (saving again overwrites it).
+- Removing or renaming an exercise you added.

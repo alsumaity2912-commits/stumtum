@@ -135,26 +135,18 @@ export function gymView() {
   }
 
   // ------------------------------------------------------------- cardio and body weight
-  const steps = numberInput({ id: 'steps', inputmode: 'numeric' });
   const burned = numberInput({ id: 'burned', inputmode: 'numeric' });
   const cardioForm = form({
     class: 'card stack',
     oninput: () => { cardioDirty = true; },
     onsubmit: action(async () => {
-      const values = {
-        steps: readNumber(steps, { min: 0, max: 200000, integer: true, optional: true }),
-        kcal: readNumber(burned, { min: 0, max: 20000, integer: true, optional: true }),
-      };
-      if (values.steps === null && values.kcal === null) throw new Error('nothing to save');
-      await cardio.save(day, values);
+      await cardio.save(day, readNumber(burned, { min: 0, max: 20000, integer: true }));
       cardioDirty = false;
       await refresh();
     }),
   },
     h('h2', {}, 'Cardio'),
-    h('div', { class: 'row' },
-      h('label', { for: 'steps' }, 'Steps', steps),
-      h('label', { for: 'burned' }, 'Calories burned', burned)),
+    h('label', { for: 'burned' }, 'Calories burned', burned),
     h('button', { type: 'submit' }, 'Save'));
 
   const bodyKg = numberInput({ id: 'body-weight' });
@@ -231,10 +223,7 @@ export function gymView() {
     drawDay();
     drawWeek();
     drawRecords();
-    if (!cardioDirty) {
-      steps.value = done?.steps ?? '';
-      burned.value = done?.kcal ?? '';
-    }
+    if (!cardioDirty) burned.value = done?.kcal ?? '';
     if (!weightDirty) bodyKg.value = weighed[0] ? fmt(weighed[0].kg, 2) : '';
   }
 

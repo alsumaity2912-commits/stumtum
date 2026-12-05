@@ -65,11 +65,13 @@ export const water = {
 };
 
 export const weights = {
+  all: async () => every(() => sb().from('weights').select('*').order('day')),
   between: async (from, to) => check(await sb().from('weights').select('*').gte('day', from).lte('day', to).order('day')),
   latest: async () => check(await sb().from('weights').select('*').order('day', { ascending: false }).limit(1))[0] ?? null,
   save: async (day, kg) => {
     check(await sb().from('weights').upsert({ user_id: await userId(), day, kg }, { onConflict: 'user_id,day' }));
   },
+  remove: async (day) => { check(await sb().from('weights').delete().eq('day', day)); },
 };
 
 export const exercises = {
@@ -85,8 +87,8 @@ export const workouts = {
 
 export const cardio = {
   get: async (day) => check(await sb().from('cardio').select('*').eq('day', day))[0] ?? null,
-  save: async (day, { steps, kcal }) => {
-    check(await sb().from('cardio').upsert({ user_id: await userId(), day, steps, kcal }, { onConflict: 'user_id,day' }));
+  save: async (day, kcal) => {
+    check(await sb().from('cardio').upsert({ user_id: await userId(), day, kcal }, { onConflict: 'user_id,day' }));
   },
 };
 

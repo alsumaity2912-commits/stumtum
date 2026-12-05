@@ -86,6 +86,8 @@ Dashboard labels move now and then; the names above are what to look for.
   1 g per ml. "Rice", "pasta" and "chicken" mean cooked (chicken: roasted breast).
 - **Calorie goal:** Mifflin-St Jeor (male) x 1.375, minus your weekly loss x 7700 / 7. Never below 1500
   and the loss rate at most 1 kg a week (both in `docs/config.js`). Your own target replaces it.
+- **Body weight:** one per day. The list under the chart changes or removes a saved one (the newest
+  five show; "Show all" lists the rest). Saving the same date again also replaces it.
 - **Record:** heavier than before, or as heavy with more reps.
 - **Progression:** if every set in an exercise's last session reached 8 reps, +2.5 kg next session.
 

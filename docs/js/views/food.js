@@ -1,10 +1,10 @@
 // Today's food log, totals, water and body weight, on one page.
 import config from '../../config.js';
 import { food, foodData, profile, water, weights } from '../api.js';
-import { addDays, isDay, shortDay, toDay } from '../core/dates.js';
+import { dayMonth, isDay, shortDay, toDay } from '../core/dates.js';
 import { calorieGoal, scaleFood, totals } from '../core/nutrition.js';
 import { parseFoodText } from '../core/parser.js';
-import { CHART_DAYS, chartSeries, sevenDayAverage } from '../core/weight.js';
+import { chartSeries, sevenDayAverage } from '../core/weight.js';
 import { action, eachTap, fill, fmt, form, h, numberInput, readNumber, showError } from '../ui.js';
 import { weightChart } from './chart.js';
 
@@ -23,6 +23,7 @@ function entry(day, label, found, grams, order = 0) {
 }
 
 const MAX_OWN_KCAL = 10000;
+const RECENT_WEIGHTS = 5; // listed under the chart until "Show all"
 
 /** The row saved for your own food: your words and your calories, no weight and nothing looked up. */
 function ownEntry(day, label, kcal) {
@@ -274,6 +275,60 @@ export function foodView() {
     h('label', {}, 'Weight (kg)', weightKg),
     h('button', { type: 'submit' }, 'Save'));
 
+  // every saved weight, newest first, so a wrong one can be changed or removed
+  let weighIns = []; // oldest first, as read
+  let changing = null; // { day, input } of the one being changed
+  let showAll = false;
+  const weightList = h('ul', { class: 'list', id: 'weight-list', hidden: true });
+  const moreWeights = h('button', {
+    type: 'button',
+    class: 'quiet',
+    id: 'weight-more',
+    hidden: true,
+    onclick: () => { showAll = !showAll; drawWeighIns(); },
+  });
+
+  function weighInRow({ day: on, kg }) {
+    const when = h('span', { class: 'what' }, on.startsWith(day.slice(0, 4)) ? dayMonth(on) : `${dayMonth(on)} ${on.slice(0, 4)}`);
+    if (changing?.day === on) {
+      return h('li', {}, form({
+        class: 'row',
+        onsubmit: action(async () => {
+          await weights.save(on, readNumber(changing.input, { min: 20, max: 400 }));
+          changing = null;
+          await refresh();
+        }),
+      }, when, changing.input, h('button', { type: 'submit' }, 'Save')));
+    }
+    return h('li', {},
+      when,
+      h('span', { class: 'amount' }, `${fmt(kg, 2)} kg`),
+      h('button', {
+        type: 'button',
+        class: 'quiet',
+        onclick: () => {
+          changing = { day: on, input: numberInput({ value: fmt(kg, 2), 'aria-label': 'Weight (kg)' }) };
+          drawWeighIns();
+          changing.input.focus(); // inside the tap, so the phone shows its keyboard
+          changing.input.select();
+        },
+      }, 'Change'),
+      h('button', {
+        type: 'button',
+        class: 'icon',
+        'aria-label': 'Remove',
+        onclick: action(async () => { await weights.remove(on); await refresh(); }),
+      }, '×'));
+  }
+
+  function drawWeighIns() {
+    const newestFirst = [...weighIns].reverse();
+    fill(weightList, (showAll ? newestFirst : newestFirst.slice(0, RECENT_WEIGHTS)).map(weighInRow));
+    weightList.hidden = !weighIns.length;
+    moreWeights.hidden = weighIns.length <= RECENT_WEIGHTS;
+    moreWeights.textContent = showAll ? 'Show less' : 'Show all';
+  }
+
   // ------------------------------------------------------------- page
   const el = h('div', {},
     h('header', {}, h('h1', {}, 'Food'), dateLabel),
@@ -289,7 +344,7 @@ export function foodView() {
       h('div', {}, waterTotal, h('span', { class: 'of' }, ` / ${config.WATER_GOAL_ML} ml`)),
       h('div', { class: 'bar' }, waterBar),
       h('div', { class: 'row' }, addWater(250), addWater(500), undoWater)),
-    h('section', { class: 'card' }, h('h2', {}, 'Body weight'), weightForm, legend, chartBox));
+    h('section', { class: 'card' }, h('h2', {}, 'Body weight'), weightForm, legend, chartBox, weightList, moreWeights));
 
   async function refresh() {
     const run = ++latest;
@@ -298,14 +353,15 @@ export function foodView() {
     day = today;
     weightDay.max = day;
     dateLabel.textContent = shortDay(day);
-    const [entries, drinks, recent, newest, saved] = await Promise.all([
+    const [entries, drinks, weighed, saved] = await Promise.all([
       food.list(day),
       water.list(day),
-      weights.between(addDays(day, -(CHART_DAYS + 6)), day),
-      weights.latest(),
+      weights.all(),
       profile.get(),
     ]);
     if (run !== latest) return;
+    weighIns = weighed;
+    const newest = weighIns[weighIns.length - 1];
     const goal = calorieGoal({
       weightKg: newest ? Number(newest.kg) : null,
       heightCm: saved?.height_cm,
@@ -317,7 +373,8 @@ export function foodView() {
     drawLog(entries);
     drawTotals(entries, goal);
     drawWater(drinks);
-    drawWeight(recent);
+    drawWeight(weighIns);
+    drawWeighIns();
   }
 
   return { el, refresh };

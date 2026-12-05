@@ -111,6 +111,14 @@ form.row { flex-wrap: nowrap; }
 #weight-form > label:nth-child(2) { flex: 1000 1 5.5em; } /* takes the spare room, not Save */
 #weight-form > button { flex: 1 0 auto; } /* full width when it is on its own line */
 
+/* saved weights, under the chart */
+#weight-list { margin-top: 10px; }
+#weight-list > li:first-child { border-top: 1px solid var(--line); }
+#weight-list form { flex: 1; align-items: center; }
+#weight-list input { flex: 0 0 6em; }
+#weight-list button.quiet, #weight-more { min-height: 40px; padding: 6px 12px; font-weight: 400; }
+#weight-more { width: 100%; margin-top: 6px; }
+
 /* gym */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
 .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.8rem; }

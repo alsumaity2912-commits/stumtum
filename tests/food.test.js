@@ -230,6 +230,51 @@ test('body weight by date, 90-day chart and 7-day average; the calorie target in
   await d.close();
 });
 
+test('a saved weight can be changed or removed, so mistakes can be fixed', async () => {
+  await stack.resetAccount();
+  const today = toDay();
+  const lastYear = addDays(today, -400);
+  const token = await stack.token();
+  await stack.api('/rest/v1/weights', {
+    method: 'POST', token, body: [
+      { day: today, kg: 150 }, // typed wrong
+      ...[1, 2, 3, 4, 5].map((n) => ({ day: addDays(today, -n), kg: 80 + n })),
+      { day: lastYear, kg: 70 },
+    ],
+  });
+  const d = await openDevice(browser, stack);
+  const rows = d.page.locator('#weight-list > li');
+  const amounts = () => d.page.locator('#weight-list .amount').allTextContents();
+  assert.deepEqual(await amounts(), ['150 kg', '81 kg', '82 kg', '83 kg', '84 kg']); // newest first, five of seven
+
+  await d.page.getByRole('button', { name: 'Show all' }).click();
+  assert.equal(await rows.count(), 7);
+  assert.ok((await rows.last().textContent()).includes(lastYear.slice(0, 4)), 'another year is written out');
+  await d.page.getByRole('button', { name: 'Show less' }).click();
+  assert.equal(await rows.count(), 5);
+
+  await rows.first().getByRole('button', { name: 'Change' }).click();
+  const box = rows.first().getByLabel('Weight (kg)');
+  assert.equal(await box.inputValue(), '150');
+  await box.fill('8000');
+  await rows.first().getByRole('button', { name: 'Save' }).click();
+  assert.equal(await errorText(d.page), 'that doesnt work!!!');
+  await hideError(d.page);
+  await box.fill('80,5');
+  await box.press('Enter');
+  await idle(d.page);
+  assert.equal((await amounts())[0], '80.5 kg');
+  assert.equal(await text(d.page, '#latest-weight'), 'Weight 80.5 kg');
+  assert.deepEqual((await stack.rows('weights', `&day=eq.${today}`)).map((r) => r.kg), [80.5]);
+
+  await rows.nth(1).getByRole('button', { name: 'Remove' }).click();
+  await idle(d.page);
+  assert.equal((await amounts())[1], '82 kg');
+  assert.equal((await stack.rows('weights', `&day=eq.${addDays(today, -1)}`)).length, 0);
+  assert.equal((await stack.rows('weights')).length, 6); // only that one went
+  await d.close();
+});
+
 test('the date under Body weight shows in full on narrow phones', async () => {
   await stack.resetAccount();
   const d = await openDevice(browser, stack);

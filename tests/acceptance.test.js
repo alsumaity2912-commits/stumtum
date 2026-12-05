@@ -113,14 +113,14 @@ test('5. data written on one device appears on another after sign-in', async () 
   await phone.tab('Gym');
   await phone.page.selectOption('#exercise', 'Deadlift');
   await addSet(phone.page, 100, 6);
-  await phone.page.fill('#steps', '7000');
-  await phone.page.locator('form', { has: phone.page.locator('#steps') }).getByRole('button', { name: 'Save' }).click();
+  await phone.page.fill('#burned', '420');
+  await phone.page.locator('form', { has: phone.page.locator('#burned') }).getByRole('button', { name: 'Save' }).click();
   await idle(phone.page);
   await laptop.page.reload();
   await idle(laptop.page);
   await laptop.tab('Gym');
   assert.match(await text(laptop.page, '#day-sets'), /Deadlift.*100 kg × 6/s);
-  assert.equal(await laptop.page.inputValue('#steps'), '7000');
+  assert.equal(await laptop.page.inputValue('#burned'), '420');
   await phone.close();
   await laptop.close();
 });

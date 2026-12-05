@@ -90,7 +90,7 @@ create table if not exists public.workout_sets (
   created_at timestamptz  not null default now()
 );
 
--- Steps and calories burned, one row per day.
+-- Calories burned, one row per day. (The app no longer uses `steps`; the column stays.)
 create table if not exists public.cardio (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   day     date not null,

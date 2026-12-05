@@ -132,21 +132,21 @@ test('cardio and body weight by day; weekly summary from Monday to Sunday', asyn
   assert.equal(await d.page.locator('#week-sets').textContent(), '2');
   assert.equal(await d.page.locator('#week-prs').textContent(), '1'); // Monday's deadlift
 
-  await d.page.fill('#steps', '8000');
+  assert.equal(await d.page.getByText('Steps').count(), 0); // cardio is calories burned only
   await d.page.fill('#burned', '350');
-  await d.page.locator('form', { has: d.page.locator('#steps') }).getByRole('button', { name: 'Save' }).click();
+  await d.page.locator('form', { has: d.page.locator('#burned') }).getByRole('button', { name: 'Save' }).click();
   await idle(d.page);
   await d.page.fill('#body-weight', '79,4');
   await d.page.locator('form', { has: d.page.locator('#body-weight') }).getByRole('button', { name: 'Save' }).click();
   await idle(d.page);
-  assert.deepEqual((await stack.rows('cardio')).map((c) => [c.day, c.steps, c.kcal]), [[today, 8000, 350]]);
+  assert.deepEqual((await stack.rows('cardio')).map((c) => [c.day, c.kcal]), [[today, 350]]);
   assert.deepEqual((await stack.rows('weights')).map((w) => [w.day, w.kg]), [[today, 79.4]]);
 
   // another day shows that day's entries
   await d.page.fill('#gym-day', lastSunday);
   await idle(d.page);
   assert.deepEqual(await texts(d.page.locator('#day-sets .what')), ['102.5 kg × 6PR']);
-  assert.equal(await d.page.inputValue('#steps'), '');
+  assert.equal(await d.page.inputValue('#burned'), '');
   assert.equal(await d.page.locator('#week-sets').textContent(), '2'); // the week before has two sets too
   assert.equal(await d.page.locator('#week-prs').textContent(), '1');
 
