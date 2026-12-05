@@ -109,6 +109,38 @@ test('the guard works when the sign-in service itself adds the account (not a su
   await db.close();
 });
 
+const OWN_FOOD = `insert into public.food_entries (day, label, food_name, source, source_id, kcal, protein_g, carbs_g, fat_g)
+  values ('2026-12-01', 'shawarma', 'shawarma', 'own', 'own', 450, 0, 0, 0)`;
+
+test('your own food needs no weight; looked-up food still does', async () => {
+  const db = await twoAccounts();
+  await runAs(db, A, (tx) => tx.query(OWN_FOOD));
+  for (const [source, grams] of [['usda', null], ['off', null], ['homemade', 100]]) {
+    await assert.rejects(runAs(db, A, (tx) => tx.query(
+      `insert into public.food_entries (day, label, food_name, source, source_id, grams, kcal, protein_g, carbs_g, fat_g)
+       values ('2026-12-01', 'x', 'x', $1, '1', $2, 1, 0, 0, 0)`, [source, grams])), /violates check constraint/, source);
+  }
+  await db.close();
+});
+
+test('running schema.sql over the first food table allows your own food and keeps every row', async () => {
+  const db = await twoAccounts();
+  // the table as the first version made it
+  await db.exec(`alter table public.food_entries
+    drop constraint food_entries_weighed,
+    drop constraint food_entries_source_check,
+    add constraint food_entries_source_check check (source in ('usda', 'off')),
+    alter column grams set not null`);
+  await runAs(db, A, (tx) => tx.query(...INSERTS.food_entries(A)));
+  await assert.rejects(runAs(db, A, (tx) => tx.query(OWN_FOOD)), /violates/);
+  await db.exec(SCHEMA_SQL);
+  await db.exec(SCHEMA_SQL); // and again
+  await runAs(db, A, (tx) => tx.query(OWN_FOOD));
+  const { rows } = await db.query('select source, grams::float8 as grams, kcal::float8 as kcal from public.food_entries order by kcal');
+  assert.deepEqual(rows, [{ source: 'usda', grams: 100, kcal: 143 }, { source: 'own', grams: null, kcal: 450 }]);
+  await db.close();
+});
+
 test('the database refuses nonsense values', async () => {
   const db = await twoAccounts();
   const bad = [

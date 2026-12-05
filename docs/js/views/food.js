@@ -22,6 +22,26 @@ function entry(day, label, found, grams, order = 0) {
   };
 }
 
+const MAX_OWN_KCAL = 10000;
+
+/** The row saved for your own food: your words and your calories, no weight and nothing looked up. */
+function ownEntry(day, label, kcal) {
+  const name = label.slice(0, 200);
+  return {
+    day,
+    label: name,
+    food_name: name,
+    source: 'own',
+    source_id: 'own',
+    grams: null,
+    kcal: Math.round(kcal * 10) / 10,
+    protein_g: 0,
+    carbs_g: 0,
+    fat_g: 0,
+    created_at: new Date().toISOString(),
+  };
+}
+
 export function foodView() {
   let day = toDay();
   let latest = 0; // newest refresh wins
@@ -41,13 +61,31 @@ export function foodView() {
   const fat = macro('fat', 'Fat');
 
   // ------------------------------------------------------------- adding food
-  const text = h('input', { type: 'text', id: 'food-text', 'aria-label': 'Food', autocomplete: 'off', enterkeyhint: 'done' });
+  const text = h('input', { type: 'text', id: 'food-text', autocomplete: 'off', enterkeyhint: 'done' });
+  const calories = numberInput({ id: 'food-kcal' });
   const pending = h('div', { id: 'pending' });
   const log = h('ul', { class: 'list', id: 'food-log' });
   const logCard = h('section', { class: 'card', hidden: true }, log);
   const addButton = h('button', { type: 'submit' }, 'Add');
 
+  /** With calories typed in, the words are your own food: saved as they are. */
+  async function addOwn(kcalValue) {
+    const words = text.value.trim();
+    if (!words) throw new Error('nothing to add');
+    addButton.disabled = true;
+    try {
+      await food.add([ownEntry(toDay(), words, kcalValue)]);
+      text.value = '';
+      calories.value = '';
+      await refresh();
+    } finally {
+      addButton.disabled = false;
+    }
+  }
+
   async function add() {
+    const typed = readNumber(calories, { min: 0, max: MAX_OWN_KCAL, optional: true });
+    if (typed !== null) return addOwn(typed);
     const items = parseFoodText(text.value);
     if (!items.length) throw new Error('nothing to add');
     addButton.disabled = true;
@@ -73,7 +111,7 @@ export function foodView() {
     }
   }
 
-  /** An item the rules could not settle: search for it, set the grams, tap the right food. */
+  /** An item the rules could not settle: give your own calories, or search, set the grams and tap a food. */
   function pick(item) {
     const grams = numberInput({ value: item.grams ?? null, class: 'pick-grams' });
     const query = h('input', { type: 'search', 'aria-label': 'Search', value: item.name || item.raw, enterkeyhint: 'search' });
@@ -99,6 +137,23 @@ export function foodView() {
       await refresh();
     });
 
+    const ownKcal = numberInput({ class: 'pick-kcal' });
+    const ownForm = form({
+      class: 'row own',
+      onsubmit: action(async () => {
+        if (adding) return;
+        const value = readNumber(ownKcal, { min: 0, max: MAX_OWN_KCAL });
+        adding = true;
+        try {
+          await food.add([ownEntry(toDay(), item.raw, value)]);
+        } finally {
+          adding = false;
+        }
+        card.remove();
+        await refresh();
+      }),
+    }, h('label', {}, 'Calories', ownKcal), h('button', { type: 'submit' }, 'Add'));
+
     const show = (list) => {
       fill(results, list.slice(0, 12).map((f) => h('li', {},
         h('button', { type: 'button', class: 'quiet', onclick: choose(f) },
@@ -112,6 +167,7 @@ export function foodView() {
       h('div', { class: 'top' },
         h('span', { class: 'raw' }, item.raw),
         h('button', { type: 'button', class: 'icon', 'aria-label': 'Remove', onclick: () => card.remove() }, '×')),
+      ownForm,
       form({
         class: 'row',
         onsubmit: action(async () => {
@@ -130,14 +186,19 @@ export function foodView() {
     first?.then(show).catch(showError);
   }
 
-  const addForm = form({ class: 'card row', onsubmit: action(add) }, text, addButton);
+  const addForm = form({ id: 'add-food', class: 'card stack', onsubmit: action(add) },
+    h('label', { for: 'food-text' }, 'Food', text),
+    h('div', { class: 'row' }, h('label', { for: 'food-kcal' }, 'Calories', calories), addButton));
 
   function drawLog(entries) {
     fill(log, entries.map((e) => h('li', {},
       h('div', { class: 'what' },
         e.label,
-        h('span', { class: 'small' }, e.food_name),
-        h('span', { class: 'small' }, `${fmt(e.grams)} g · P ${fmt(e.protein_g)} · C ${fmt(e.carbs_g)} · F ${fmt(e.fat_g)}`)),
+        // your own food has only what you typed: no looked-up name, weight or macros to show
+        e.source !== 'own' && [
+          h('span', { class: 'small' }, e.food_name),
+          h('span', { class: 'small' }, `${fmt(e.grams)} g · P ${fmt(e.protein_g)} · C ${fmt(e.carbs_g)} · F ${fmt(e.fat_g)}`),
+        ]),
       h('span', { class: 'amount' }, `${fmt(e.kcal, 0)} kcal`),
       h('button', {
         type: 'button',

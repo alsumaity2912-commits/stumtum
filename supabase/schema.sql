@@ -2,7 +2,8 @@
 -- stumtum database setup.
 --
 -- Run it once:  Supabase dashboard -> SQL Editor -> New query -> paste all -> Run.
--- Safe to run again: it only adds what is missing. It never deletes data.
+-- Safe to run again: it only adds what is missing (and brings an older food table up to date).
+-- It never deletes data.
 --
 -- 1. Tables for food, water, body weight, workouts, cardio and settings.
 -- 2. Row-level security: a signed-in user reads and writes only their own rows;
@@ -15,7 +16,7 @@
 
 create table if not exists public.profile (
   user_id          uuid         primary key default auth.uid() references auth.users (id) on delete cascade,
-  hidden_tab       text         not null default 'gym' check (hidden_tab in ('food', 'gym')),
+  hidden_tab       text         not null default 'gym' check (hidden_tab in ('food', 'gym')),  -- unused: nothing can be hidden
   height_cm        numeric(4,1) check (height_cm between 100 and 250),
   age_years        int          check (age_years between 10 and 110),
   loss_kg_per_week numeric(3,2) not null default 0 check (loss_kg_per_week between 0 and 2),
@@ -28,15 +29,30 @@ create table if not exists public.food_entries (
   day        date         not null,
   label      text         not null check (char_length(label) between 1 and 200),  -- what was typed
   food_name  text         not null check (char_length(food_name) between 1 and 300),
-  source     text         not null check (source in ('usda', 'off')),
+  source     text         not null check (source in ('usda', 'off', 'own')),      -- own: your food, your calories
   source_id  text         not null check (char_length(source_id) between 1 and 80),
-  grams      numeric(7,1) not null check (grams > 0 and grams <= 10000),
+  grams      numeric(7,1) check (grams > 0 and grams <= 10000),                   -- empty only for your own food
   kcal       numeric(7,1) not null check (kcal >= 0),
   protein_g  numeric(7,1) not null check (protein_g >= 0),
   carbs_g    numeric(7,1) not null check (carbs_g >= 0),
   fat_g      numeric(7,1) not null check (fat_g >= 0),
-  created_at timestamptz  not null default now()
+  created_at timestamptz  not null default now(),
+  constraint food_entries_weighed check (source = 'own' or grams is not null)
 );
+
+-- A food table made before "your own food" existed: allow it. No row is changed or removed.
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                 where conname = 'food_entries_weighed' and conrelid = 'public.food_entries'::regclass) then
+    alter table public.food_entries
+      drop constraint food_entries_source_check,
+      add constraint food_entries_source_check check (source in ('usda', 'off', 'own')),
+      alter column grams drop not null,
+      add constraint food_entries_weighed check (source = 'own' or grams is not null);
+  end if;
+end
+$$;
 
 create table if not exists public.water_entries (
   id         uuid        primary key default gen_random_uuid(),

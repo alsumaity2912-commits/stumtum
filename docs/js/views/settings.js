@@ -1,21 +1,10 @@
-// Which tab is hidden, the calorie goal, and signing out.
+// The calorie goal, and signing out.
 import { profile, weights } from '../api.js';
 import config from '../../config.js';
 import { calorieGoal } from '../core/nutrition.js';
 import { action, fmt, form, h, numberInput, readNumber } from '../ui.js';
 
-export function settingsView({ hiddenTab, setHiddenTab, signOut }) {
-  // ------------------------------------------------------------- hidden tab
-  const choices = ['food', 'gym'].map((tab) =>
-    h('button', {
-      type: 'button',
-      'data-tab': tab,
-      onclick: action(async () => { await setHiddenTab(tab); drawChoice(); }),
-    }, tab === 'food' ? 'Food' : 'Gym'));
-  const drawChoice = () => {
-    for (const b of choices) b.setAttribute('aria-pressed', String(b.dataset.tab === hiddenTab()));
-  };
-
+export function settingsView({ signOut }) {
   // ------------------------------------------------------------- calorie goal
   const height = numberInput({ id: 'height' });
   const age = numberInput({ id: 'age', inputmode: 'numeric' });
@@ -67,12 +56,10 @@ export function settingsView({ hiddenTab, setHiddenTab, signOut }) {
 
   const el = h('div', {},
     h('header', {}, h('h1', {}, 'Settings')),
-    h('section', { class: 'card' }, h('h2', {}, 'Hide tab'), h('div', { class: 'choice', id: 'hide-tab' }, choices)),
     goalForm,
     h('button', { type: 'button', class: 'quiet', onclick: action(signOut) }, 'Sign out'));
 
   async function refresh() {
-    drawChoice();
     const [saved, latest] = await Promise.all([profile.get(), weights.latest()]);
     latestKg = latest ? Number(latest.kg) : null;
     drawCalculated(saved);

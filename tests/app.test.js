@@ -27,7 +27,7 @@ test('sign-in: only email and password; a wrong password shows the one error mes
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
 
   await d.signIn();
-  assert.deepEqual(await navNames(d.page), ['Food', 'Settings']);
+  assert.deepEqual(await navNames(d.page), ['Food', 'Gym', 'Settings']);
   await d.page.reload(); // stays signed in
   await d.page.locator('#tabs').waitFor();
   await d.close();
@@ -36,35 +36,26 @@ test('sign-in: only email and password; a wrong password shows the one error mes
 test('no hints, placeholders or tooltips anywhere', async () => {
   await stack.resetAccount();
   const d = await openDevice(browser, stack);
-  for (const tab of ['Settings', 'Food']) {
+  for (const tab of ['Settings', 'Gym', 'Food']) {
     await d.tab(tab);
     assert.equal(await d.page.locator('[placeholder], [title], [data-tooltip]').count(), 0, tab);
   }
   await d.close();
 });
 
-test('settings: hide a tab; the app then opens on the other one, on every device', async () => {
+test('Food and Gym are always both there; nothing can be hidden', async () => {
   await stack.resetAccount();
-  const phone = await openDevice(browser, stack);
-  assert.deepEqual(await navNames(phone.page), ['Food', 'Settings']); // Food is the default
-  await phone.tab('Settings');
-  await phone.page.locator('#hide-tab').getByRole('button', { name: 'Food' }).click();
-  await idle(phone.page);
-  assert.deepEqual(await navNames(phone.page), ['Gym', 'Settings']);
-  await phone.page.reload();
-  await phone.page.getByRole('heading', { name: 'Gym' }).waitFor();
-
-  const laptop = await openDevice(browser, stack);
-  await laptop.page.getByRole('heading', { name: 'Gym' }).waitFor();
-  assert.deepEqual(await navNames(laptop.page), ['Gym', 'Settings']);
-
-  // changeable anytime
-  await laptop.tab('Settings');
-  await laptop.page.locator('#hide-tab').getByRole('button', { name: 'Gym' }).click();
-  await idle(laptop.page);
-  assert.deepEqual(await navNames(laptop.page), ['Food', 'Settings']);
-  await phone.close();
-  await laptop.close();
+  // a tab hidden with the first version of the app no longer matters
+  const token = await stack.token();
+  await stack.api('/rest/v1/profile', { method: 'POST', token, body: { hidden_tab: 'food' } });
+  const d = await openDevice(browser, stack);
+  assert.deepEqual(await navNames(d.page), ['Food', 'Gym', 'Settings']);
+  await d.page.getByRole('heading', { name: 'Food' }).waitFor(); // opens on Food
+  await d.tab('Gym');
+  await d.page.getByRole('heading', { name: 'Gym' }).waitFor();
+  await d.tab('Settings');
+  assert.doesNotMatch(await d.page.locator('#app').textContent(), /hide/i);
+  await d.close();
 });
 
 test('settings: calorie goal from Mifflin-St Jeor, editable; bad numbers are refused', async () => {

@@ -100,6 +100,7 @@ form.row { flex-wrap: nowrap; }
 .pending { border: 1px solid var(--accent); }
 .pending .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .pending .raw { font-weight: 600; overflow-wrap: anywhere; }
+.pending .own { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .pending .grams { max-width: 130px; margin: 10px 0 4px; }
 .results button { width: 100%; text-align: left; margin-top: 6px; font-weight: 400; }
 
@@ -113,10 +114,7 @@ form.row { flex-wrap: nowrap; }
 .stats div { background: var(--bg); border-radius: 10px; padding: 8px; }
 .stats strong { display: block; font-size: 1.4rem; }
 
-/* settings and sign-in */
-.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.choice button { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
-.choice button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* sign-in */
 .signin { margin-top: 15vh; display: grid; gap: 12px; }
 
 /* weight chart */

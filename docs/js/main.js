@@ -1,36 +1,21 @@
-// Starts the app: sign-in, the one visible tab, and settings.
-import { auth, profile } from './api.js';
+// Starts the app: sign-in, then the Food, Gym and Settings tabs.
+import { auth } from './api.js';
 import { h, fill, showError } from './ui.js';
 import { foodView } from './views/food.js';
 import { gymView } from './views/gym.js';
 import { settingsView } from './views/settings.js';
 import { signInView } from './views/signin.js';
 
-const HIDDEN_KEY = 'stumtum:hidden-tab';
 const NAMES = { food: 'Food', gym: 'Gym', settings: 'Settings' };
 const app = document.getElementById('app');
 const tabs = document.getElementById('tabs');
 
 let signedIn = false;
-let hiddenTab = readCache();
 let current = null; // { name, view }
 let views = {}; // kept while signed in, so switching tabs loses nothing half-typed
 
-function readCache() {
-  try {
-    return localStorage.getItem(HIDDEN_KEY) === 'food' ? 'food' : 'gym';
-  } catch {
-    return 'gym';
-  }
-}
-function rememberHidden(tab) {
-  hiddenTab = tab;
-  try { localStorage.setItem(HIDDEN_KEY, tab); } catch { /* private window */ }
-}
-const visibleTab = () => (hiddenTab === 'food' ? 'gym' : 'food');
-
 function drawTabs() {
-  fill(tabs, [visibleTab(), 'settings'].map((name) =>
+  fill(tabs, Object.keys(NAMES).map((name) =>
     h('button', {
       type: 'button',
       'aria-current': current?.name === name ? 'page' : null,
@@ -42,7 +27,7 @@ function drawTabs() {
 const create = {
   food: foodView,
   gym: gymView,
-  settings: () => settingsView({ hiddenTab: () => hiddenTab, setHiddenTab, signOut }),
+  settings: () => settingsView({ signOut }),
 };
 
 async function show(name) {
@@ -54,22 +39,9 @@ async function show(name) {
   await view.refresh().catch(showError);
 }
 
-async function setHiddenTab(tab) {
-  await profile.save({ hidden_tab: tab });
-  rememberHidden(tab);
-  drawTabs();
-}
-
-/** Settings may have changed on another device. */
-async function loadHiddenTab() {
-  const saved = await profile.get();
-  rememberHidden(saved?.hidden_tab === 'food' ? 'food' : 'gym');
-}
-
 async function enter() {
   signedIn = true;
-  await loadHiddenTab().catch(showError);
-  await show(visibleTab());
+  await show('food');
 }
 
 function showSignIn() {
@@ -89,9 +61,6 @@ async function signOut() {
 async function resume() {
   if (!signedIn || document.visibilityState !== 'visible') return;
   try {
-    await loadHiddenTab();
-    if (current.name !== 'settings' && current.name !== visibleTab()) return await show(visibleTab());
-    drawTabs();
     await current.view.refresh();
   } catch (e) {
     showError(e);

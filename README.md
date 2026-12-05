@@ -78,7 +78,9 @@ Dashboard labels move now and then; the names above are what to look for.
 ## How it decides
 
 - **Free text:** foods on the list in `docs/js/core/foods.js` with a known amount are logged at once.
-  Anything else is offered to pick or search, with a grams box.
+  Anything else is offered to pick or search, with a grams box, or takes your own calories.
+- **Your own food:** with the Calories box filled in, what you typed is logged as one entry with those
+  calories and nothing is looked up. Such entries count calories only, not protein, carbs or fat.
 - **Approximate weights:** 1 egg 50 g, 1 slice of bread 30 g, 1 cup cooked rice 158 g, 1 cup cooked pasta
   140 g, 1 cup milk 245 g, 1 tbsp oil 14 g, 1 tbsp peanut butter 16 g. Other amounts in ml count as
   1 g per ml. "Rice", "pasta" and "chicken" mean cooked (chicken: roasted breast).

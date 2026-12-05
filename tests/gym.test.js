@@ -9,13 +9,11 @@ let stack, browser;
 before(async () => { stack = await startStack(); browser = await launch(); });
 after(async () => { await browser?.close(); await stack?.close(); });
 
-/** Signed in, showing the gym tab (Food hidden). */
+/** Signed in, showing the gym tab. */
 async function openGym() {
   await stack.resetAccount();
-  const token = await stack.token();
-  await stack.api('/rest/v1/profile', { method: 'POST', token, body: { hidden_tab: 'food' } });
   const d = await openDevice(browser, stack);
-  await d.page.getByRole('heading', { name: 'Gym' }).waitFor();
+  await d.tab('Gym');
   return d;
 }
 const addSet = async (page, { exercise, weight, reps, sets }) => {
@@ -127,6 +125,7 @@ test('cardio and body weight by day; weekly summary from Monday to Sunday', asyn
   });
   await d.page.reload();
   await idle(d.page);
+  await d.tab('Gym');
   await addSet(d.page, { exercise: 'Row', weight: 40, reps: 6 });
   const monday = from === today ? 1 : 2; // today may itself be Monday
   assert.equal(await d.page.locator('#week-sessions').textContent(), String(monday));
@@ -152,9 +151,6 @@ test('cardio and body weight by day; weekly summary from Monday to Sunday', asyn
   assert.equal(await d.page.locator('#week-prs').textContent(), '1');
 
   // the same body weight appears on the food tab
-  await d.tab('Settings');
-  await d.page.locator('#hide-tab').getByRole('button', { name: 'Gym' }).click();
-  await idle(d.page);
   await d.tab('Food');
   assert.equal(await d.page.locator('#latest-weight').textContent(), 'Weight 79.4 kg');
   await d.close();

@@ -10,12 +10,14 @@ before(async () => { stack = await startStack(); browser = await launch(); });
 after(async () => { await browser?.close(); await stack?.close(); });
 
 const text = (page, selector) => page.locator(selector).textContent();
+const addButton = (page) => page.locator('#add-food').getByRole('button', { name: 'Add' });
 const addFood = async (page, value) => {
   await page.fill('#food-text', value);
-  await page.getByRole('button', { name: 'Add' }).click();
+  await addButton(page).click();
   await idle(page);
 };
 const logLines = (page) => page.locator('#food-log > li').count();
+const hideError = (page) => page.locator('#error').evaluate((e) => { e.hidden = true; });
 
 test('free text: listed foods are logged with USDA values and today\'s totals', async () => {
   await stack.resetAccount();
@@ -90,9 +92,75 @@ test('nothing found shows the one error message; a pending item can be dropped',
   await d.page.locator('.pending').getByRole('button', { name: 'Remove' }).click();
   assert.equal(await d.page.locator('.pending').count(), 0);
 
-  await d.page.getByRole('button', { name: 'Add' }).click(); // empty box
+  await addButton(d.page).click(); // empty box
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
   assert.equal((await stack.rows('food_entries')).length, 0);
+  await d.close();
+});
+
+test('your own food and calories: logged as typed, with no lookup and no list', async () => {
+  await stack.resetAccount();
+  const d = await openDevice(browser, stack);
+  await d.page.fill('#food-kcal', '450');
+  await addFood(d.page, 'chicken shawarma');
+  assert.equal(await d.page.locator('.pending').count(), 0);
+  assert.equal(await text(d.page, '#kcal'), '450');
+  // only your words and your calories: no made-up weight or macros
+  assert.equal(await d.page.locator('#food-log .what').textContent(), 'chicken shawarma');
+  assert.equal(await d.page.locator('#food-log .amount').textContent(), '450 kcal');
+  assert.equal(await d.page.inputValue('#food-text'), '');
+  assert.equal(await d.page.inputValue('#food-kcal'), '');
+
+  // a food the list knows is still yours when you give the calories (a comma works too)
+  await d.page.fill('#food-kcal', '120,4');
+  await addFood(d.page, '2 eggs');
+  assert.equal(await text(d.page, '#kcal'), '570');
+  assert.equal(await text(d.page, '#protein'), '0 g');
+  assert.deepEqual((await stack.rows('food_entries', '&order=created_at')).map((r) => [r.label, r.source, r.grams, r.kcal]),
+    [['chicken shawarma', 'own', null, 450], ['2 eggs', 'own', null, 120.4]]);
+  assert.equal(d.traffic.filter((t) => t.url.includes('/functions/v1/food')).length, 0, 'nothing was looked up');
+
+  // calories that are not a number, or no food: nothing saved, what you typed stays
+  for (const [food, kcal] of [['burger', 'lots'], ['burger', '-5'], ['burger', '20000'], ['', '100']]) {
+    await d.page.fill('#food-text', food);
+    await d.page.fill('#food-kcal', kcal);
+    await addButton(d.page).click();
+    assert.equal(await errorText(d.page), 'that doesnt work!!!', `${food} / ${kcal}`);
+    await hideError(d.page);
+    assert.equal(await d.page.inputValue('#food-kcal'), kcal);
+  }
+  assert.equal((await stack.rows('food_entries')).length, 2);
+
+  await d.page.locator('#food-log > li').first().getByRole('button', { name: 'Remove' }).click();
+  await idle(d.page);
+  assert.equal(await text(d.page, '#kcal'), '120');
+  await d.close();
+});
+
+test('the list is never forced: a waiting item takes your own calories instead', async () => {
+  await stack.resetAccount();
+  const d = await openDevice(browser, stack);
+  const card = d.page.locator('.pending');
+  const own = card.getByRole('button', { name: 'Add', exact: true });
+
+  await addFood(d.page, '200 g salmon'); // a list is offered, but not needed
+  await own.click(); // no calories typed
+  assert.equal(await errorText(d.page), 'that doesnt work!!!');
+  await hideError(d.page);
+  await card.locator('.pick-kcal').fill('300');
+  await own.click();
+  await idle(d.page);
+  assert.equal(await card.count(), 0);
+  assert.equal(await text(d.page, '#kcal'), '300');
+
+  // also when the search finds nothing at all
+  await addFood(d.page, 'zzzqx');
+  await card.locator('.pick-kcal').fill('80');
+  await own.click();
+  await idle(d.page);
+  assert.equal(await card.count(), 0);
+  assert.deepEqual((await stack.rows('food_entries', '&order=created_at')).map((r) => [r.label, r.source, r.grams, r.kcal]),
+    [['200 g salmon', 'own', null, 300], ['zzzqx', 'own', null, 80]]);
   await d.close();
 });
 

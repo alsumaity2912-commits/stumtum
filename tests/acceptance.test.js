@@ -24,14 +24,8 @@ after(async () => { await browser?.close(); await stack?.close(); });
 
 const text = (page, selector) => page.locator(selector).textContent();
 const click = async (page, name) => { await page.getByRole('button', { name, exact: true }).click(); await idle(page); };
-const addFood = async (page, value) => { await page.fill('#food-text', value); await click(page, 'Add'); };
-const hide = async (tab) => {
-  const token = await stack.token();
-  await stack.api('/rest/v1/profile?on_conflict=user_id', {
-    method: 'POST', token, headers: { Prefer: 'resolution=merge-duplicates' },
-    body: { user_id: (await stack.api('/auth/v1/user', { token })).data.id, hidden_tab: tab },
-  });
-};
+const addButton = (page) => page.locator('#add-food').getByRole('button', { name: 'Add' });
+const addFood = async (page, value) => { await page.fill('#food-text', value); await addButton(page).click(); await idle(page); };
 const addSet = async (page, weight, reps, sets = 1) => {
   await page.fill('#set-weight', String(weight));
   await page.fill('#set-reps', String(reps));
@@ -71,10 +65,10 @@ test('2. adding 250 ml water updates the daily total to 250 ml', async () => {
 
 test('3. a bench press set heavier than the stored record beats it and is flagged', async () => {
   await stack.resetAccount();
-  await hide('food');
   const token = await stack.token();
   await stack.api('/rest/v1/workout_sets', { method: 'POST', token, body: { day: addDays(toDay(), -3), exercise: 'Bench press', reps: 6, weight_kg: 60 } });
   const d = await openDevice(browser, stack);
+  await d.tab('Gym');
   assert.match(await text(d.page, '#records'), /Bench press.*60 kg × 6/);
   await d.page.selectOption('#exercise', 'Bench press');
   await addSet(d.page, 62.5, 6);
@@ -86,8 +80,8 @@ test('3. a bench press set heavier than the stored record beats it and is flagge
 
 test('4. hitting 8 reps on every set suggests +2.5 kg next session', async () => {
   await stack.resetAccount();
-  await hide('food');
   const d = await openDevice(browser, stack);
+  await d.tab('Gym');
   await d.page.selectOption('#exercise', 'Bench press');
   await addSet(d.page, 60, 8, 3);
   assert.equal(await text(d.page, '#day-sets .chip.next'), '+2.5 kg next session: 62.5 kg');
@@ -116,9 +110,6 @@ test('5. data written on one device appears on another after sign-in', async () 
   assert.equal(await text(phone.page, '#water-total'), '750 ml');
 
   // gym data too
-  for (const device of [phone, laptop]) await device.tab('Settings');
-  await phone.page.locator('#hide-tab').getByRole('button', { name: 'Food' }).click();
-  await idle(phone.page);
   await phone.tab('Gym');
   await phone.page.selectOption('#exercise', 'Deadlift');
   await addSet(phone.page, 100, 6);
@@ -127,7 +118,7 @@ test('5. data written on one device appears on another after sign-in', async () 
   await idle(phone.page);
   await laptop.page.reload();
   await idle(laptop.page);
-  await laptop.page.getByRole('heading', { name: 'Gym' }).waitFor();
+  await laptop.tab('Gym');
   assert.match(await text(laptop.page, '#day-sets'), /Deadlift.*100 kg × 6/s);
   assert.equal(await laptop.page.inputValue('#steps'), '7000');
   await phone.close();
@@ -206,7 +197,7 @@ test('every error shown is exactly "that doesnt work!!!" (also when the network 
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
   await d.page.locator('#error').evaluate((e) => { e.hidden = true; });
   await d.page.fill('#food-text', '2 eggs');
-  await d.page.getByRole('button', { name: 'Add' }).click();
+  await addButton(d.page).click();
   assert.equal(await errorText(d.page), 'that doesnt work!!!');
   assert.equal(await d.page.inputValue('#food-text'), '2 eggs'); // kept for another try
   await d.context.close();
@@ -221,7 +212,7 @@ test('the app never mentions help, versions, assistants or exports', async () =>
   }
   await stack.resetAccount();
   const d = await openDevice(browser, stack);
-  for (const tab of ['Food', 'Settings']) {
+  for (const tab of ['Food', 'Gym', 'Settings']) {
     await d.tab(tab);
     assert.doesNotMatch(await d.page.locator('body').innerText(), /version|v\d+\.\d+|help|about/i, tab);
   }
