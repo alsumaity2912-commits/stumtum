@@ -21,6 +21,8 @@ Updated after every working step.
   - The date under Body weight shows in full on narrow phones (the year was cut off).
 - Database SQL, food function, logic, tests, setup check, setup steps and free-tier limits (`README.md`).
 - Tests on this computer (`npm test`): 66 pass, 0 fail, 1 marked not met.
+- Tests on GitHub against a real local Supabase stack: passed for these changes. The published files
+  match them and `npm run check-live` passes 11 of 11.
 
 ## In progress
 - Nothing. What is left needs you.
