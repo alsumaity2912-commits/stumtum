@@ -8,25 +8,27 @@ Updated after every working step.
   security on all of them, one-account guard, nothing open to signed-out visitors), sign-up closed,
   `food` function deployed (legacy JWT check off; it checks sign-in itself), project URL and
   publishable key in `docs/config.js`. `npm run check-live`: 11 of 11 pass.
-- App: sign-in without sign-up, one visible tab plus settings, food tab, gym tab, icon 🐍, named
-  **stumtum**. The folder on this computer is still `sumsum` (the name `stumtum` is taken there).
+- App: sign-in without sign-up, tabs Food, Gym and Settings, icon 🐍, named **stumtum**. The folder
+  on this computer is still `sumsum` (the name `stumtum` is taken there).
+- **Changed at your request (2026-12-05):**
+  - Nothing can be hidden any more. This replaces the brief's "Settings hide Food or Gym".
+  - **Your own food and calories:** fill in Calories and the words are logged as typed, with no lookup.
+    An item waiting to be picked has its own Calories box, so the list is never forced.
+  - The live database was updated for it (food entries may be your own, with no weight; no row existed).
 - Database SQL, food function, logic, tests, setup check, setup steps and free-tier limits (`README.md`).
-- Tests on this computer (`npm test`): 60 pass, 0 fail, 1 marked not met.
-- Tests on GitHub against a real local Supabase stack: 58 pass, 0 fail, 2 skipped (they need the local
-  stand-in), 1 marked not met.
+- Tests on this computer (`npm test`): 64 pass, 0 fail, 1 marked not met.
+- Tests on GitHub against a real local Supabase stack: passed for the change above.
 
 ## In progress
 - Nothing. What is left needs you.
 
 ## Waiting for you
-1. Add your account: Supabase, Authentication, Users, Add user, Create new user (auto confirm on).
-2. Get a USDA key (https://fdc.nal.usda.gov/api-key-signup.html) and save it as the secret
-   `USDA_API_KEY` (Supabase, Edge Functions, Secrets).
-3. Sign in at the address above and add "2 eggs": it should log 143 kcal.
-4. iPhone: open the address in Safari, Share, Add to Home Screen, sign in inside the app.
+Your account is made and a secret named `USDA_API_KEY` is saved.
+1. Sign in at the address above and add "2 eggs": it should log 143 kcal.
+2. iPhone: open the address in Safari, Share, Add to Home Screen, sign in inside the app.
 
 ## Not verified
-- Signing in on the live app, and any lookup with your own USDA key (only recorded responses so far).
+- A lookup with your own USDA key (only recorded responses so far), and adding food on the live app.
 - A real iPhone / Safari. Browser tests use Edge and Chrome at iPhone size.
 
 ## Open
@@ -35,7 +37,9 @@ Updated after every working step.
 - A local Supabase stack cannot run on this computer (needs Docker); GitHub runs it instead.
 
 ## Decisions made without you (change any of them)
-- Exactly one of Food and Gym shows at a time; the other is hidden (Food shows at first).
+- The app opens on Food.
+- Your own food counts calories only (protein, carbs and fat count as zero) and stores no weight.
+  The unused "hidden tab" column stays in the database, so nothing is deleted.
 - A food is logged without asking only when it is on the keyword list and its weight is known.
 - The calculated calorie target never goes below 1500 kcal, and the loss rate is at most 1 kg a week
   (`docs/config.js`).
